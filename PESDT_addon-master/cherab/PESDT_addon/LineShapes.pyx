@@ -202,16 +202,12 @@ cdef class StarkBroadenedLine(LineShapeModel):
         # add line to spectrum
         lower_wavelength = spectrum.min_wavelength + start * spectrum.delta_wavelength
 
-        # Def memory view
-        cdef double[:] spectrum_samples_mem_view = spectrum.samples_mv
-        cdef double value_at_i
         cdef Py_ssize_t i
         for i in range(start, end):
             upper_wavelength = spectrum.min_wavelength + spectrum.delta_wavelength * (i + 1)
 
             bin_integral = self.integrator.evaluate(lower_wavelength, upper_wavelength)
-            value_at_i = spectrum_samples_mem_view[i]
-            spectrum_samples_mem_view[i] = value_at_i + radiance * bin_integral / spectrum.delta_wavelength
+            spectrum.samples_mv[i] += radiance * bin_integral / spectrum.delta_wavelength
 
             lower_wavelength = upper_wavelength
 
