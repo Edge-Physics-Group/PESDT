@@ -263,6 +263,7 @@ class ProcessEdgeSim:
             for line_key, val in spec_line_dict["H"].items():
                 if (val[0], val[1]) == stark_transition:
                     stark_wavelength_nm = float(line_key) * 0.1
+                    print(stark_wavelength_nm)
                     break
 
             if stark_wavelength_nm is not None:
@@ -366,7 +367,7 @@ class ProcessEdgeSim:
                         logger.info("Stark")
                         use_mol_data = data_source in ["YACORA", "AMJUEL"]
                         print(stark_transition)
-                        plasma.define_stark_plasma_model(transition=stark_transition,
+                        plasma.define_stark_plasma_model(transition=(stark_transition),
                                                 include_excitation=True, include_recombination=True,
                                                 include_H2=use_mol_data, include_H2_pos=use_mol_data,
                                                 include_H3_pos=use_mol_data, include_H_neg=False,

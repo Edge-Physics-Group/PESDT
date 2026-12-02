@@ -4,14 +4,14 @@ from cherab.PESDT_addon import PESDTSimulation, PESDTElement, deuterium, EIRENEM
 from cherab.core.atomic.elements import hydrogen, helium, beryllium, carbon, nitrogen, neon,tungsten
 from scipy.constants import h, c
 from ..utils import (read_amjuel_1d,
-                     read_amjuel_2d,reactions, 
-                     calc_cross_sections, 
+                     read_amjuel_2d,reactions,
+                     calc_cross_sections,
                      calc_photon_rate,
                      A_coeff,
-                     continuo_read, 
-                     H2_wavelength, 
+                     continuo_read,
+                     H2_wavelength,
                      wavelength,
-                     calc_H2_band_emission, 
+                     calc_H2_band_emission,
                      YACORA,
                      doppler_absorbance,
                      cen_absorbance,
@@ -67,7 +67,7 @@ def create_cherab_mesh(PESDT):
     if PESDT.edge_code in ["solps", "edge2d", "oedge"]:
         rv = np.transpose(PESDT.data.rv[:, 0:4])
         zv = np.transpose(PESDT.data.zv[:, 0:4])
-        mesh = QuadMesh(rv, zv) 
+        mesh = QuadMesh(rv, zv)
     elif PESDT.edge_code in ["eirene"]:
         mesh = EIRENEMesh(PESDT.data.vertices, PESDT.data.triangles)
 
@@ -76,15 +76,15 @@ def create_cherab_mesh(PESDT):
 def createZCherabPlasma(PESDT, species_transitions: dict):
     '''
     Creates a cherab compatible PLASMA simulation object for any species using OpenADAS rates
-    
+
     '''
     num_cells = len(PESDT.data.te)
     mesh = create_cherab_mesh(PESDT)
     plasma_species: list[str] = PESDT.species_list
-    te = PESDT.data.te 
-    ti = PESDT.data.ti 
-    
-    ne = PESDT.data.ne  
+    te = PESDT.data.te
+    ti = PESDT.data.ti
+
+    ne = PESDT.data.ne
 
     n_azs = PESDT.data.n_azs
     n_izs = PESDT.data.n_izs
@@ -92,7 +92,7 @@ def createZCherabPlasma(PESDT, species_transitions: dict):
     emission_dict = {}
     emission_keys = []
     for species, wl_transitions in species_transitions.items():
-        logger.info(f"Precalculating emission for species {species}")    
+        logger.info(f"Precalculating emission for species {species}")
         adf = ADF15(species)
         sp, charge, idx = get_base_species_and_charge(species, plasma_species)
         exc_sp = (ELEMENT_DICT[sp], charge) # Excitation
@@ -124,7 +124,7 @@ def createZCherabPlasma(PESDT, species_transitions: dict):
             emission_dict[rec_sp][transition] = adf.interpolate(te, ne, "RECOM", wl)*ne*n_rec*1/(4.0*np.pi)
             logger.info(f"  Mean exc.: {np.mean(emission_dict[exc_sp][transition]):.3e}, rec.: {np.mean(emission_dict[rec_sp][transition]):.3e}")
             emission_keys.append(transition)
-    
+
     emission = []
     species_list = []
     for species, values in emission_dict.items():
@@ -144,11 +144,11 @@ def createZCherabPlasma(PESDT, species_transitions: dict):
 def createZCherabPlasmaBolo(PESDT, species):
     '''
     Creates a cherab compatible PLASMA simulation object for any species using OpenADAS rates
-    
+
     '''
     num_cells = len(PESDT.data.te)
     mesh = create_cherab_mesh(PESDT)
-    plasma_species: list[str] = PESDT.species_list 
+    plasma_species: list[str] = PESDT.species_list
     pidx = plasma_species.index(species)
     idx = 0
     for i in range(pidx):
@@ -156,7 +156,7 @@ def createZCherabPlasmaBolo(PESDT, species):
 
     te = PESDT.data.te #np.zeros(num_cells)
     ti = PESDT.data.ti #np.zeros(num_cells)
-    
+
     ne = PESDT.data.ne  #np.zeros(num_cells)
 
     n_azs = PESDT.data.n_azs
@@ -165,13 +165,13 @@ def createZCherabPlasmaBolo(PESDT, species):
     species_list = []
     emission = []
     emission_keys = ["plt", "prb"]
-    
-    logger.info(f"Precalculating power for species {species}")    
-    
+
+    logger.info(f"Precalculating power for species {species}")
+
     adf = ADF11(species)
     max_charge = get_num_charge_states(species)
     for z in range(max_charge):
-        logger.info(f"  Charge state {z}")  
+        logger.info(f"  Charge state {z}")
         sp = (ELEMENT_DICT[species], z)
         species_list.append(sp)
         em_dict = {}
@@ -202,7 +202,7 @@ def createZCherabPlasmaBolo(PESDT, species):
     return sim
 
 def createHydrogenicCherabPlasma(PESDT, transitions: dict,
-                       data_source = "AMJUEL", 
+                       data_source = "AMJUEL",
                        recalc_h2_pos = True,
                        mol_exc_bands = None,
                        opaque = False,
@@ -211,11 +211,11 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
     '''
     Creates a cherab compatible PLASMA simulation object for hydrogenic plasmas with user defined data source,
     e.g. AMJUEL to have molecular contributions
-    
+
     convert_denel_to_m3: When using adas data, you need to explicitly convert to the right units
     recalc_h2_pos: Recalculate the H2+ denisity according to AMJUEL H.12 2.0c. Should only be used, if
                    the molecular ion density is not available in the simualtion output
-    
+
     '''
 
     ########################################################################
@@ -224,7 +224,7 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
     num_cells = len(PESDT.data.te)
     num_neut = 2 if data_source in ["AMJUEL", "YACORA"] else 1
 
-    
+
     te = PESDT.data.te #np.zeros(num_cells)
     ti = PESDT.data.ti #np.zeros(num_cells)
     t0 = PESDT.data.t0 #np.zeros(num_cells)
@@ -245,7 +245,7 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
 
     if data_source == "AMJUEL":
         '''
-        Calculate the H2+, H3+, and H- densities through AMJUEL rates, and add the molecular density 
+        Calculate the H2+, H3+, and H- densities through AMJUEL rates, and add the molecular density
         and derived densities to species
 
         '''
@@ -259,7 +259,7 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
             num_species += 1
         species_density = np.zeros((num_species, num_cells))
         species_list.append((D2, 0))
-        
+
         reac = reactions(2) # The densities are independent of the hydrogenic excited state
         if recalc_h2_pos:
             MARc_h2_pos_den = read_amjuel_2d(reac["den_H2+"][0],reac["den_H2+"][1])
@@ -267,24 +267,24 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
         else:
             h2_pos_den = n2p[:]
         species_list.append((D2, 1))
-        
+
         MARc_h3_pos_den = read_amjuel_1d(reac["den_H3+"][0],reac["den_H3+"][1])
         h3_pos_den = calc_cross_sections(MARc_h3_pos_den, T = te, n = ne*1e-6)*n2*h2_pos_den/ne
         species_list.append((D3, 1))
-        
+
         MARc_h_neg_den = read_amjuel_1d(reac["den_H-"][0],reac["den_H-"][1])
         h_neg_den = calc_cross_sections(MARc_h_neg_den, T = te, n = ne*1e-6)*n2
-        species_list.append((D0, -1)) 
+        species_list.append((D0, -1))
 
         species_density[2, :] = n2[:]  # Mol. density D2
         species_density[3, :] = h2_pos_den[:]
         species_density[4, :] = h3_pos_den[:]
         species_density[5, :] = h_neg_den[:]
         emission = [{} for _ in range(len(species_density))]
-        logger.info("Precalculating emission")    
+        logger.info("Precalculating emission")
         for i in range(len(emission_keys)):
             logger.info(f"   Calculating emission for line: {emission_keys[i]}")
-            
+
             em_n_exc, em_n_rec, em_mol, em_h2_pos, em_h3_pos, em_h_neg, tot = calc_photon_rate(transitions_int[i], te, ne, n0[:], mol_n_density = n2[:], mol_p_density = h2_pos_den[:],recalc_h2_pos = recalc_h2_pos, debug = True)
             logger.info(f"Mean: {np.mean(tot)}")
             emission[0][emission_keys[i]] = em_n_exc
@@ -304,14 +304,14 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
                 emission[6][band], species_density[6, :] = em, den
     elif data_source == "YACORA":
         yacora = YACORA(PESDT.YACORA_RATES_PATH)
-        
+
         num_species = 6
         if mol_exc_bands is not None:
             logger.info(f"Allocating space for molecular band emission, num. bands {len(mol_exc_bands)}")
             #
             num_species += 1
         species_density = np.zeros((num_species, num_cells))
-        
+
         species_list.append((D2, 0))
         reac = reactions(2) # The densities are independent of the hydrogenic excited state
         if recalc_h2_pos:
@@ -320,19 +320,19 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
         else:
             h2_pos_den = n2p[:]
         species_list.append((D2, 1))
-        
+
         MARc_h3_pos_den = read_amjuel_1d(reac["den_H3+"][0],reac["den_H3+"][1])
         h3_pos_den = calc_cross_sections(MARc_h3_pos_den, T = te, n = ne*1e-6)*n2*h2_pos_den/ne
         species_list.append((D3, 1))
-        
+
         MARc_h_neg_den = read_amjuel_1d(reac["den_H-"][0],reac["den_H-"][1])
         h_neg_den = calc_cross_sections(MARc_h_neg_den, T = te, n = ne*1e-6)*n2
-        species_list.append((D0, -1)) 
+        species_list.append((D0, -1))
         species_density[2,:] = n2[:]
         species_density[3, :] = h2_pos_den[:]
         species_density[4, :] = h3_pos_den[:]
         species_density[5, :] = h_neg_den[:]
-        logger.info("Precalculating emission")    
+        logger.info("Precalculating emission")
         emission = [{} for _ in range(len(species_density))]
         for i in range(len(emission_keys)):
             logger.info(f"   Calculating emission for line: {emission_keys[i]}")
@@ -365,17 +365,17 @@ def createHydrogenicCherabPlasma(PESDT, transitions: dict,
             wl = tra_wl_dct[emission_keys[i]]
             emission[0][emission_keys[i]] = adf.interpolate(te, ne, "EXCIT", wl)*ne*n0*1/(4.0*np.pi)
             emission[1][emission_keys[i]] = adf.interpolate(te, ne, "RECOM", wl)*ne*ne*1/(4.0*np.pi)
-    
+
     species_density[0, :] = n0[:]  # neutral density D0
     species_density[1, :] = ni[:]  # ion density D+1
-    
+
     neutral_temperature = np.zeros((num_neut, num_cells))
     for i in range(num_neut):
         neutral_temperature[i, :] = t0[:] # just use T_n0 for now
     #neutral_temperature[-1, :] = t0[:]
 
     # Test with zero absorbance
-    
+
     print(species_list)
 
     sim = PESDTSimulation(mesh, species_list, opaque = opaque) #[['D0', 0], ['D+1', 1]])
@@ -400,19 +400,19 @@ def createHydrogenicCherabPlasmaBolo(PESDT, data_source = "AMJUEL", **kwargs):
     n2p = PESDT.data.n2p #np.zeros(num_cells)
 
     mesh = create_cherab_mesh(PESDT)
-    plasma_species: list[str] = PESDT.species_list 
+    plasma_species: list[str] = PESDT.species_list
     element = ELEMENT_DICT[plasma_species[0]]
-    
+
     if data_source == "ADAS":
-        emission_keys = ["plt", "prb", "ff", "fffb"] 
+        emission_keys = ["plt", "prb", "ff", "fffb"]
         species_list = [(element, 0)]
         num_species = 1
         species_density = np.zeros((num_species, num_cells))
         adf = ADF11()
-        
+
 
         emission = [{} for _ in range(num_species)]
-        
+
         emission[0]["plt"] = adf.interpolate_plt(te, ne, 0)*ne*n0*1/(4.0*np.pi)
         emission[0]["prb"] = adf.interpolate_prb(te, ne, 0)*ne*ne*1/(4.0*np.pi)
         ff, fffb = continuov_(10**np.arange(0, 4.01, 0.1), te, 1, 1)
@@ -420,13 +420,13 @@ def createHydrogenicCherabPlasmaBolo(PESDT, data_source = "AMJUEL", **kwargs):
         emission[0]["ff"] = np.trapezoid(ff * h*c/(1e-10*wl[None, :]), wl, axis = 1)*ne*ne*1/(4.0*np.pi)
         emission[0]["fffb"] = np.trapezoid(fffb* h*c/(1e-10*wl[None, :]), wl, axis = 1)*ne*ne*1/(4.0*np.pi)
     elif data_source == "AMJUEL":
-        emission_keys = ["tot", "ff", "fffb"] 
+        emission_keys = ["tot", "ff", "fffb"]
         species_list = [(element, 0)]
         num_species = 1
         species_density = np.zeros((num_species, num_cells))
         emission = [{} for _ in range(num_species)]
         em_line = np.zeros_like(te)
-        
+
         for i in range(1,5):
             for j in range(2, 7):
                 if i >= j: continue
@@ -450,7 +450,7 @@ def createHydrogenicCherabPlasmaBolo(PESDT, data_source = "AMJUEL", **kwargs):
             rad[ith_cell] = cell.tot_rad
         emission[0]["tot"] = rad
 
-    sim = PESDTSimulation(mesh, species_list) 
+    sim = PESDTSimulation(mesh, species_list)
     sim.electron_temperature = te
     sim.electron_density = ne
     sim.ion_temperature = ti
