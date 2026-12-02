@@ -408,14 +408,14 @@ class CherabPlasma():
                     pixel_samples=pixel_samples,
                     spectral_rays=spectral_rays,
                     spectral_bins=spectral_bins,
-                    min_wavelength = 1.0,
-                    max_wavelength = 1e20,
+                    min_wavelength = min_wavelength_nm,
+                    max_wavelength = max_wavelength_nm,
                     transform=translate(*origin) * rotate_basis(direction, Vector3D(1, 0, 0)),
                     parent=self.world
                 )
                 # Set wavelength bounds
-                fibre.min_wavelength = min_wavelength_nm
-                fibre.max_wavelength = max_wavelength_nm
+                #fibre.min_wavelength = min_wavelength_nm
+                #fibre.max_wavelength = max_wavelength_nm
                 if num_processes > 1:
                     fibre.render_engine = MulticoreEngine(processes=int(num_processes))
                 else:

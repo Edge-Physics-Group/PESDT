@@ -372,7 +372,7 @@ class ProcessEdgeSim:
                             "intensity": spec,
                             "wave": wl[0], # same wavelengths for all chords
                             "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
-                            "wavelength": f"{stark_wavelength_nm:.1f}",
+                            "wavelength": f"{stark_wavelength_nm:.2f}",
                             "cwl": stark_wavelength_nm
                                 }
                     # === Optional FF+FB Spectrum ===
