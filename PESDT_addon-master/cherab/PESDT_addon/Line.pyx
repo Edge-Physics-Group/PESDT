@@ -26,7 +26,7 @@ cdef class PESDTLine(Line):
         self.element = element
         self.charge = charge
         self.arb_transition = transition
-        self.transition = (int(transition[0]), int(transition[0]) )
+        self.transition = (int(transition[0]), int(transition[1]) )
 
     def __repr__(self):
         return '<Line: {}, {}, {}>'.format(self.element.name, self.charge, self.transition)
