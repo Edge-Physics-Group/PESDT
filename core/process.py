@@ -263,7 +263,6 @@ class ProcessEdgeSim:
             for line_key, val in spec_line_dict["H"].items():
                 if (val[0], val[1]) == stark_transition:
                     stark_wavelength_nm = float(line_key) * 0.1
-                    print(stark_wavelength_nm)
                     break
 
             if stark_wavelength_nm is not None:
@@ -366,7 +365,6 @@ class ProcessEdgeSim:
                     if calc_stark_ne:
                         logger.info("Stark")
                         use_mol_data = data_source in ["YACORA", "AMJUEL"]
-                        print(stark_transition)
                         plasma.define_stark_plasma_model(transition=(stark_transition),
                                                 include_excitation=True, include_recombination=True,
                                                 include_H2=use_mol_data, include_H2_pos=use_mol_data,
@@ -376,10 +374,10 @@ class ProcessEdgeSim:
                         spec, wl = plasma.integrate_instrument_spectral(diag, destination="stark")
                         self.outdict[diag][species]["stark"] = {
                             "intensity": spec,
-                            "wave": wl[0], # same wavelengths for all chords
+                            "wave": wl[0][0], # same wavelengths for all chords
                             "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
-                            "wavelength": f"{wl[0]:.1f}",
-                            "cwl": 0.1*wl[0]
+                            "wavelength": f"{wl[0][0]:.1f}",
+                            "cwl": 0.1*wl[0][0]
                                 }
                     # === Optional FF+FB Spectrum ===
                     if ff_fb:
