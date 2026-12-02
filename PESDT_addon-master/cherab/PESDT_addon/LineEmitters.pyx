@@ -30,7 +30,7 @@ cdef class DummyAtomicData(AtomicData):
             self.atomic_data_dict = {trans: float(wl) for wl, trans in atomic_data_dict.items()}
 
     cpdef double arb_wavelength(self, object transition):
-        return self.atomic_data_dict[transition]
+        return self.atomic_data_dict[transition]*0.1
 
 cdef class DirectEmission(PlasmaModel):
 
