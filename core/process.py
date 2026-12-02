@@ -362,12 +362,9 @@ class ProcessEdgeSim:
                             self.outdict[diag][species][wavelength]["recom"] = [x[0] for x in recom]
 
                         # === Optional Stark Spectrum ===
-                        print(stark_transition)
-                        print(transition)
-                        print(stark_transition == transition)
                         if calc_stark_ne and stark_transition == transition:
                             logger.info("Stark")
-                            plasma.define_stark_plasma_model(transition=(int(transition[0]), int(transition[0])), data_source=data_source)
+                            plasma.define_stark_plasma_model(transition=(int(transition[0]), int(transition[1])), data_source=data_source)
 
                             spec, wl = plasma.integrate_instrument_spectral(diag, destination="stark")
                             self.outdict[diag][species]["stark"] = {
