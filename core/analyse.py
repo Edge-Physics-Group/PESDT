@@ -87,7 +87,7 @@ def recover_line_int_ff_fb_Te(res_dict):
                         "units": "eV"}
 
             # Repeat for each LOS in diagnostic
-            for i, _ in enumerate(diag_data["H"]["chord"]):
+            for i, _ in enumerate(diag_data["chord"]):
                 logger.info(f"Fitting ff+fb continuum spectra, LOS id = {diag_key}, chord index = {i}")
 
                 wave_fffb = np.asarray(diag_data["H"].get("ff_fb_continuum", {}).get("wave", []))
@@ -160,7 +160,7 @@ def recover_line_int_Stark_ne(res_dict, data_source="AMJUEL"):
 
 
         if diag_key != "description":
-            num_chords = len(diag_data["H"]["chord"])
+            num_chords = len(diag_data["chord"])
             wave_stark = np.asarray(diag_data["H"]["stark"]["wave"])
             synth_data_stark = diag_data["H"]["stark"]["intensity"]
             wl = diag_data["H"]["stark"]["wavelength"]
@@ -182,7 +182,7 @@ def recover_line_int_Stark_ne(res_dict, data_source="AMJUEL"):
                 "units": "m^-3"
             }
             # calculate for each chord
-            for i, _ in enumerate(diag_data["H"]["chord"]):
+            for i, _ in enumerate(diag_data["chord"]):
 
                 logger.info(f"Fitting Stark broadened H6-2 spectra, LOS id = {diag_key}, chord index = {i}")
 
