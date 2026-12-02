@@ -261,6 +261,9 @@ class ProcessEdgeSim:
         if calc_stark_ne:
             stark_wavelength_nm = None
             for line_key, val in spec_line_dict["H"].items():
+                print((val[0], val[1]))
+                print(stark_transition)
+                print((val[0], val[1]) == stark_transition)
                 if (val[0], val[1]) == stark_transition:
                     stark_wavelength_nm = float(line_key) * 0.1
                     break
@@ -377,7 +380,7 @@ class ProcessEdgeSim:
                             "wave": wl[0][0], # same wavelengths for all chords
                             "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
                             "wavelength": f"{wl[0][0]:.1f}",
-                            "cwl": 0.1*wl[0][0]
+                            "cwl": wl[0][0]
                                 }
                     # === Optional FF+FB Spectrum ===
                     if ff_fb:
