@@ -18,7 +18,7 @@ cimport numpy as np
 
 from scipy.special import hyp2f1
 from libc.math cimport sqrt, erf, M_SQRT2, floor, ceil, fabs, expl
-
+from .Line import PESDTLine
 cimport cython
 
 np.import_array()
@@ -132,15 +132,15 @@ cdef class StarkBroadenedLine(LineShapeModel):
 
     }
 
-    def __init__(self, Line line, double wavelength, Species target_species, Plasma plasma, AtomicData atomic_data,
+    def __init__(self, PESDTLine line, double wavelength, Species target_species, Plasma plasma, AtomicData atomic_data,
                  dict stark_model_coefficients=None, integrator=GaussianQuadrature()):
 
         stark_model_coefficients = stark_model_coefficients or self.STARK_MODEL_COEFFICIENTS_DEFAULT
-        print(line.transition)
+        #print(line.transition)
         try:
             # Fitted Stark Constants
 
-            cij, aij, bij = stark_model_coefficients[line.transition]
+            cij, aij, bij = stark_model_coefficients[line.arb_transition]
             if cij <= 0:
                 raise ValueError('Coefficient c_ij must be positive.')
             if aij <= 0:

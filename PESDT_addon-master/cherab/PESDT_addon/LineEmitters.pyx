@@ -33,10 +33,10 @@ cdef class DummyAtomicData(AtomicData):
         return self.atomic_data_dict[transition]
 
 cdef class DirectEmission(PlasmaModel):
-    
+
     def __init__(self, Line line, Plasma plasma=None, DummyAtomicData atomic_data=None, object lineshape=None,
                  object lineshape_args=None, object lineshape_kwargs=None):
-        
+
 
         super().__init__(plasma, atomic_data)
 
@@ -99,7 +99,7 @@ cdef class DirectEmission(PlasmaModel):
         # instance line shape renderer
         self._lineshape = self._lineshape_class(self._line, self._wavelength, self._target_species, self._plasma, self._atomic_data,
                                                 *self._lineshape_args, **self._lineshape_kwargs)
-        
+
 
     def _change(self):
 
@@ -112,7 +112,7 @@ cdef class DirectEmissionMol(PlasmaModel):
 
     def __init__(self, Line line, Plasma plasma=None, AtomicData atomic_data=None, object lineshape=None,
                  object lineshape_args=None, object lineshape_kwargs=None):
-        
+
 
         super().__init__(plasma, atomic_data)
 
@@ -136,7 +136,7 @@ cdef class DirectEmissionMol(PlasmaModel):
 
     def __repr__(self):
         return '<ExcitationLine: element={}, charge={}, transition={}>'.format(self._line.element.name, self._line.charge, self._line.mol_transition)
-    
+
     cdef double H2_wavelength(self, str band = "fulcher"):
         '''
         Returns the average wavelength of a H2 excitation band from a tabulated dictionary
@@ -186,7 +186,7 @@ cdef class DirectEmissionMol(PlasmaModel):
         # instance line shape renderer
         self._lineshape = self._lineshape_class(self._line, self._wavelength, self._target_species, self._plasma, self._atomic_data,
                                                 *self._lineshape_args, **self._lineshape_kwargs)
-        
+
 
     def _change(self):
 
@@ -199,7 +199,7 @@ cdef class OpaqueDeltaDirectEmission(PlasmaModel):
 
     def __init__(self, Line line, Plasma plasma=None, AtomicData atomic_data=None, object lineshape=None,
                  object lineshape_args=None, object lineshape_kwargs=None):
-        
+
 
         super().__init__(plasma, atomic_data)
 
@@ -225,7 +225,7 @@ cdef class OpaqueDeltaDirectEmission(PlasmaModel):
         return '<ExcitationLine: element={}, charge={}, transition={}>'.format(self._line.element.name, self._line.charge, self._line.transition)
 
     cpdef Spectrum emission(self, Point3D point, Vector3D direction, Spectrum spectrum):
-        cdef: 
+        cdef:
             double radiance
             double absorbance
             double ds = 0.0
@@ -251,7 +251,7 @@ cdef class OpaqueDeltaDirectEmission(PlasmaModel):
                 self.prev_init = True
                 ds = 0.0
             return spectrum # Keep track of previous point
-            
+
         absorbance = self._target_species.distribution.absorbance(point.x, point.y, point.z)
         # add emission line to spectrum
         if self.prev_init:
@@ -273,7 +273,7 @@ cdef class OpaqueDeltaDirectEmission(PlasmaModel):
         return spectrum
 
     cdef int _populate_cache(self) except -1:
-        
+
         # sanity checks
         if self._plasma is None:
             raise RuntimeError("The emission model is not connected to a plasma object.")
@@ -298,7 +298,7 @@ cdef class OpaqueDeltaDirectEmission(PlasmaModel):
         # instance line shape renderer
         self._lineshape = self._lineshape_class(self._line, self._wavelength, self._target_species, self._plasma, self._atomic_data,
                                                 *self._lineshape_args, **self._lineshape_kwargs)
-        
+
 
     def _change(self):
 
@@ -312,7 +312,7 @@ cdef class OpaqueGaussianDirectEmission(PlasmaModel):
 
     def __init__(self, Line line, Plasma plasma=None, AtomicData atomic_data=None, object lineshape=None,
                  object lineshape_args=None, object lineshape_kwargs=None):
-        
+
 
         super().__init__(plasma, atomic_data)
 
@@ -338,14 +338,14 @@ cdef class OpaqueGaussianDirectEmission(PlasmaModel):
         return '<ExcitationLine: element={}, charge={}, transition={}>'.format(self._line.element.name, self._line.charge, self._line.transition)
 
     cpdef Spectrum emission(self, Point3D point, Vector3D direction, Spectrum spectrum):
-        cdef: 
+        cdef:
             double radiance
             double absorbance
             double ts, sigma, shifted_wavelength, Td
             Vector3D ion_velocity
             double ds = 0.0
             npy_intp size
-        
+
         # cache data on first run
         if self._target_species is None:
             self._populate_cache()
@@ -369,11 +369,11 @@ cdef class OpaqueGaussianDirectEmission(PlasmaModel):
                 self.prev_init = True
                 ds = 0.0
             return spectrum # Keep track of previous point
-            
+
         absorbance = self._target_species.distribution.absorbance(point.x, point.y, point.z)
         # add emission line to spectrum
 
-                
+
         if self.prev_init:
             ds = point.distance_to(self.prev_point)
             self.prev_point = point.copy()
@@ -384,13 +384,13 @@ cdef class OpaqueGaussianDirectEmission(PlasmaModel):
             self.prev_point = point.copy()
             self.prev_init = True
             ds = 0.0
-        
+
         ts = self.target_species.distribution.effective_temperature(point.x, point.y, point.z)
         if ts <= 0.0:
             return spectrum
 
         ion_velocity = self.target_species.distribution.bulk_velocity(point.x, point.y, point.z)
-        
+
         # calculate emission line central wavelength, doppler shifted along observation direction
         shifted_wavelength = doppler_shift(self._wavelength, direction, ion_velocity)
         Td = self.target_species.distribution.neutral_temperature(point.x, point.y, point.z)
@@ -425,7 +425,7 @@ cdef class OpaqueGaussianDirectEmission(PlasmaModel):
         # instance line shape renderer
         self._lineshape = self._lineshape_class(self._line, self._wavelength, self._target_species, self._plasma, self._atomic_data,
                                                 *self._lineshape_args, **self._lineshape_kwargs)
-        
+
 
     def _change(self):
 
@@ -499,7 +499,7 @@ cdef class LineExcitation_AM(PlasmaModel):
 
     def __init__(self, Line line, Plasma plasma=None, AtomicData atomic_data=None, object lineshape=None,
                  object lineshape_args=None, object lineshape_kwargs=None):
-        
+
 
         super().__init__(plasma, atomic_data)
 
@@ -574,7 +574,7 @@ cdef class LineExcitation_AM(PlasmaModel):
         # instance line shape renderer
         self._lineshape = self._lineshape_class(self._line, self._wavelength, self._target_species, self._plasma,
                                                 *self._lineshape_args, **self._lineshape_kwargs)
-        
+
 
     def _change(self):
 
@@ -938,7 +938,7 @@ cdef class LineH_neg_AM(PlasmaModel):
         self._rates = None
         self._lineshape = None
 
-cdef class LineH3_pos_AM(PlasmaModel): 
+cdef class LineH3_pos_AM(PlasmaModel):
 
     def __init__(self, Line line, Plasma plasma=None, AtomicData atomic_data=None, object lineshape=None,
                  object lineshape_args=None, object lineshape_kwargs=None):
@@ -1025,6 +1025,3 @@ cdef class LineH3_pos_AM(PlasmaModel):
         self._wavelength = 0.0
         self._rates = None
         self._lineshape = None
-
-
-

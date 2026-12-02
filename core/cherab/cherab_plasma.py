@@ -32,11 +32,11 @@ logger = logging.getLogger(__name__)
 class CherabPlasma():
 
     def __init__(self, PESDT_obj,
-                 machine = "JET", 
-                 include_reflections: bool = False, 
-                 import_surfaces: bool = False, 
-                 data_source = "AMJUEL", 
-                 recalc_h2_pos: bool = True, 
+                 machine = "JET",
+                 include_reflections: bool = False,
+                 import_surfaces: bool = False,
+                 data_source = "AMJUEL",
+                 recalc_h2_pos: bool = True,
                  transitions = None,
                  instrument_los_dict: dict = None,
                  bolo_los_dict: dict = None,
@@ -52,7 +52,7 @@ class CherabPlasma():
         self.import_surfaces = import_surfaces
         self.mesh_from_grid = not import_surfaces
         self.data_source = data_source
-        self.recalc_h2_pos = recalc_h2_pos 
+        self.recalc_h2_pos = recalc_h2_pos
         self.transitions = transitions
         self.sim_type = PESDT_obj.edge_code
         self.instrument_los_dict = instrument_los_dict
@@ -92,7 +92,7 @@ class CherabPlasma():
                         else: import_aug_mesh(self.world)
                         with gzip.open(pesdt_home + f"PESDTCache/{self.machine}world.pkl.gz", "wb") as f:
                              pickle.dump(self.world,f, protocol=pickle.HIGHEST_PROTOCOL)
-                else: 
+                else:
                     try:
                         with gzip.open(pesdt_home +f"PESDTCache/{self.machine}world_no_refl.pkl.gz", "rb") as f:
                             self.world = pickle.load(f)
@@ -123,7 +123,7 @@ class CherabPlasma():
                     max_dist = np.max(dist)
                     safety_distance = 0.3
                     if max_dist > safety_distance: safety_distance = max_dist +0.01
-        
+
                     # Modify the polygons, create mesh
                     # Note that by default, the mesh is composed of W only
                     mod_polygons = modify_wall_polygon_for_observer(self.PESDT_obj.data.wall_poly.get_xy(), observer_pos, safety_distance = safety_distance )
@@ -138,7 +138,7 @@ class CherabPlasma():
             self.plasma = self.plasmas[first_plasma_name]
             self.plasma_name = first_plasma_name
             self.plasma.parent = self.world # Activate plasma
-        if len(self.bolo_los_dict)>0: 
+        if len(self.bolo_los_dict)>0:
             self.gen_cherab_bolo_plasma()
             if self.plasma is None:
                 first_plasma_name = list(self.plasmas.keys())[0]
@@ -155,7 +155,7 @@ class CherabPlasma():
         self.plasma = self.plasmas[name]
         self.plasma.parent = self.world
 
-    
+
 
     def gen_cherab_plasma(self):
         # Load PESDT object into cherab_edge2d module, which converts the edge_codes grid to cherab
@@ -169,15 +169,15 @@ class CherabPlasma():
             if species in ["H", "D", "T"]:
                 cherab = createHydrogenicCherabPlasma(self.PESDT_obj,
                                             transitions= self.transitions[species],
-                                            data_source=self.data_source, 
-                                            recalc_h2_pos = self.recalc_h2_pos, 
+                                            data_source=self.data_source,
+                                            recalc_h2_pos = self.recalc_h2_pos,
                                             mol_exc_bands= self.mol_exc_bands)
-                
+
                 plasma = cherab.create_plasma(parent=None, opaque = self.opaque)
             else:
                 cherab = createZCherabPlasma(self.PESDT_obj, self.transitions[species])
                 plasma = cherab.create_plasma(parent=None, opaque = self.opaque)
-            
+
             plasma.atomic_data = self.PESDT_data_dicts[self.species_list[i]]
             #print(plasma.atomic_data.atomic_data_dict)
             #print("line" + species)
@@ -189,20 +189,20 @@ class CherabPlasma():
             sdb = spectroscopic_lines_db()
             data_dicts = {s: sdb.bolo_wl[s] for s in self.species_list}
             self.PESDT_bolo_data_dicts = {s: DummyAtomicData(data_dicts[s], False) for s in self.species_list}
-    
+
             for i, species in enumerate(self.species_list):
                 if species in ["H", "D", "T"]:
                     cherab = createHydrogenicCherabPlasmaBolo(self.PESDT_obj,
                                                 data_source=self.data_source, h_neg = False,
                                                 recalc_h2_pos = self.recalc_h2_pos)
-            
+
                     plasma = cherab.create_plasma(parent=None, opaque = self.opaque)
                 else:
                     cherab = createZCherabPlasmaBolo(self.PESDT_obj, species)
                     plasma = cherab.create_plasma(parent=None, opaque = self.opaque)
                 plasma.atomic_data = self.PESDT_bolo_data_dicts[self.species_list[i]]
                 self.plasmas["bolo"+species] = plasma
-            
+
     def define_bolometer_plasma_model(self, species, charge, line = False, ff_rec = False, FF = False, FFFB = False, tot = False):
         model_list = []
         line_emitter = DirectEmission
@@ -214,7 +214,7 @@ class CherabPlasma():
         if ff_rec:
             h_line = PESDTLine(element, charge, "prb")
             model_list.append(line_emitter(h_line, lineshape=lineshape))
-        if FF:  
+        if FF:
             h_line = PESDTLine(element, charge, "ff")
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if FFFB:
@@ -250,13 +250,13 @@ class CherabPlasma():
             h_line = PESDTLine(D2, 0, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if  h2p:
-            h_line = PESDTLine(D2, 1, transition) 
+            h_line = PESDTLine(D2, 1, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if  h3p:
-            h_line = PESDTLine(D3, 1, transition) 
+            h_line = PESDTLine(D3, 1, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if  hneg:
-            h_line = PESDTLine(D0, -1, transition) 
+            h_line = PESDTLine(D0, -1, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if  ph:
             h_line = PESDTLine(D0, 2, transition)
@@ -274,7 +274,7 @@ class CherabPlasma():
         line_emitter = DirectEmission
         lineshape = None
         model_list = []
-        
+
         if include_excitation:
             h_line = PESDTLine(D0, 0, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
@@ -285,13 +285,13 @@ class CherabPlasma():
             h_line = PESDTLine(D2, 0, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if include_H2_pos:
-            h_line = PESDTLine(D2, 1, transition) 
+            h_line = PESDTLine(D2, 1, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if include_H3_pos:
-            h_line = PESDTLine(D3, 1, transition) 
+            h_line = PESDTLine(D3, 1, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if include_H_neg:
-            h_line = PESDTLine(D0, -1, transition) 
+            h_line = PESDTLine(D0, -1, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         if include_ph and self.opaque:
             h_line = PESDTLine(D0, 2, transition)
@@ -299,7 +299,7 @@ class CherabPlasma():
         if include_mol_exc:
             h_line = PESDTLineMol(D2vibr, 0, transition)
             model_list.append(DirectEmissionMol(h_line, lineshape = lineshape))
-       
+
         self.plasma.models = model_list
 
     def define_Zplasma_model(self, transition, species, charge, include_excitation = False, include_recombination = False):
@@ -314,7 +314,7 @@ class CherabPlasma():
             h_line = PESDTLine(sp, charge+1, transition)
             model_list.append(line_emitter(h_line, lineshape=lineshape))
         self.plasma.models = model_list
-    
+
     def setup_observers(self, pixel_samples = 1000, num_processes = 1):
         """
         Creates fibreOptics, which are used to integrate radiance along a line-of-sight using Raysect's RadiancePipeline0D.
@@ -329,7 +329,7 @@ class CherabPlasma():
             los_coords = []
             for los_p1, los_p2, los_w1, los_w2 in self.instrument_los_dict[instrument]:
                 los_coords.append(los_p2)
-                 
+
                  # Define LOS direction and observer origin using KT1V viewport angle
                 theta = -45.61 / 360 * (2 * pi)
                 origin = Point3D(los_p1[0] * cos(theta), los_p1[0] * sin(theta), los_p1[1])
@@ -358,17 +358,17 @@ class CherabPlasma():
                     fibre.render_engine = SerialEngine()
                 # Create fibre optic observer
                 fibreoptics.append((pipeline, fibre))
-                
+
             self.instrument_fibreoptics[instrument] = fibreoptics
             self.instrument_los_coords[instrument] = los_coords
         return
-    
+
     def setup_spectral_observers(self,
-                                 min_wavelength_nm, 
-                                 max_wavelength_nm, 
+                                 min_wavelength_nm,
+                                 max_wavelength_nm,
                                  destination = "stark",
-                                 pixel_samples = 1000, 
-                                 spectral_rays = 100, 
+                                 pixel_samples = 1000,
+                                 spectral_rays = 100,
                                  spectral_bins = 100,
                                  num_processes = 1):
         """
@@ -431,9 +431,9 @@ class CherabPlasma():
                 self.instrument_fibreoptics[instrument] = fibreoptics
             self.instrument_los_coords[instrument] = los_coords
         return
-    
+
     def setup_cameras(self, pixel_samples = 250, num_processes = 8):
-        
+
         for instrument, defs in self.camera_dict.items():
             pipeline = RadiancePipeline2D(display_progress=False, accumulate = False)
             los_p1 = defs["p1"]
@@ -468,7 +468,7 @@ class CherabPlasma():
             los_coords = []
             for los_p1, los_p2, los_w1, los_w2 in self.bolo_los_dict[instrument]:
                 los_coords.append(los_p2)
-                    
+
                     # Define LOS direction and observer origin using KT1V viewport angle
                 theta = -45.61 / 360 * (2 * pi)
                 origin = Point3D(los_p1[0] * cos(theta), los_p1[0] * sin(theta), los_p1[1])
@@ -497,15 +497,15 @@ class CherabPlasma():
                     fibre.render_engine = SerialEngine()
                 # Create fibre optic observer
                 fibreoptics.append((pipeline, fibre))
-                
+
             self.bolo_fibreoptics[instrument] = fibreoptics
             self.bolo_los_coords[instrument] = los_coords
         return
-    
+
     def integrate_instrument(self, instrument):
         """
         Iterates over the fibreOptics of an instrument
-        
+
         Returns:
             Radiance in ph/s/(sr*m^2)
         """
@@ -524,7 +524,7 @@ class CherabPlasma():
     def integrate_bolo(self, instrument):
             """
             Iterates over the fibreOptics of an instrument
-            
+
             Returns:
                 Power in W/(sr*m^2)
             """
@@ -539,7 +539,7 @@ class CherabPlasma():
                 i+=1
             # Return scalar radiance
             return res
-    
+
     def observe_camera(self, instrument):
         pipeline, camera = self.cameras[instrument]
         camera.observe()
@@ -576,8 +576,8 @@ class CherabPlasma():
             i+=1
         # Return scalar radiance
         return res_mean, res_wl
-        
-    
+
+
     def W_str_m2_to_ph_s_str_m2(self, centre_wav_nm, W_str_m2_val):
         h = 6.626E-34 # J.s
         c = 299792458.0 # m/s
