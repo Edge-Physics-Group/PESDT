@@ -188,7 +188,7 @@ class ProcessEdgeSim:
         calc_stark_ne = cherab_opts.get("calculate_stark_ne", False)
         stark_transition = cherab_opts.get("stark_transition", None)
         if stark_transition is not None:
-            stark_transition = (int(stark_transition[0]), int(stark_transition[1]))
+            stark_transition = (stark_transition[0], stark_transition[1]) # Convert to tuple
         stark_bins = cherab_opts.get("stark_spectral_bins", 50)
         ff_fb = cherab_opts.get("ff_fb_emission", False)
         ff_fb_bins = cherab_opts.get("ff_fb_spectral_bins", 20)
@@ -261,8 +261,8 @@ class ProcessEdgeSim:
         if calc_stark_ne:
             stark_wavelength_nm = None
             for line_key, val in spec_line_dict["H"].items():
-                if (int(val[0]), int(val[1])) == tuple(stark_transition):
-                    stark_wavelength_nm = float(line_key) / 10.0
+                if (val[0], val[1]) == stark_transition:
+                    stark_wavelength_nm = float(line_key) * 0.1
                     break
 
             if stark_wavelength_nm is not None:
