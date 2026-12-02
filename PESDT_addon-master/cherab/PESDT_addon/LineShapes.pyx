@@ -173,16 +173,22 @@ cdef class StarkBroadenedLine(LineShapeModel):
             double bin_integral
             int start, end #, i
             Spectrum raw_lineshape
+            Py_ssize_t i
 
         ne = self.plasma.get_electron_distribution().density(point.x, point.y, point.z)
+        te = self.plasma.get_electron_distribution().effective_temperature(point.x, point.y, point.z)
+        lambda_1_2 = self._cij * ne**self._aij / (te**self._bij)
+        print("ne:", ne)
+        print("te:", te)
+        print("lambda_1_2:", lambda_1_2)
+        print("line wavelength:", self.wavelength)
+        print("spectrum range:", spectrum.min_wavelength, spectrum.max_wavelength)
+        print("spectrum bin width:", spectrum.delta_wavelength)
         if ne <= 0.0:
             return spectrum
 
-        te = self.plasma.get_electron_distribution().effective_temperature(point.x, point.y, point.z)
         if te <= 0.0:
             return spectrum
-
-        lambda_1_2 = self._cij * ne**self._aij / (te**self._bij)
 
         self.integrator.function = StarkFunction(self.wavelength, lambda_1_2)
 
@@ -202,7 +208,6 @@ cdef class StarkBroadenedLine(LineShapeModel):
         # add line to spectrum
         lower_wavelength = spectrum.min_wavelength + start * spectrum.delta_wavelength
 
-        cdef Py_ssize_t i
         for i in range(start, end):
             upper_wavelength = spectrum.min_wavelength + spectrum.delta_wavelength * (i + 1)
 
