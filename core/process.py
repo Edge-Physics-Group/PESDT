@@ -361,19 +361,21 @@ class ProcessEdgeSim:
                             recom = plasma.integrate_instrument(diag)
                             self.outdict[diag][species][wavelength]["recom"] = [x[0] for x in recom]
 
-                    # === Optional Stark Spectrum ===
-                    if calc_stark_ne:
-                        logger.info("Stark")
-                        plasma.define_stark_plasma_model(transition=stark_transition, data_source=data_source)
+                        # === Optional Stark Spectrum ===
+                        print(stark_transition)
+                        print(transition)
+                        print(stark_transition == transition)
+                        if calc_stark_ne and stark_transition == transition:
+                            logger.info("Stark")
+                            plasma.define_stark_plasma_model(transition=transition, data_source=data_source)
 
-                        spec, wl = plasma.integrate_instrument_spectral(diag, destination="stark")
-                        print(spec)
-                        self.outdict[diag][species]["stark"] = {
-                            "intensity": spec,
-                            "wave": wl[0], # same wavelengths for all chords
-                            "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
-                            "wavelength": f"{stark_wavelength_nm:.2f}",
-                            "cwl": stark_wavelength_nm
+                            spec, wl = plasma.integrate_instrument_spectral(diag, destination="stark")
+                            self.outdict[diag][species]["stark"] = {
+                                "intensity": spec,
+                                "wave": wl[0], # same wavelengths for all chords
+                                "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
+                                "wavelength": f"{stark_wavelength_nm:.2f}",
+                                "cwl": stark_wavelength_nm
                                 }
                     # === Optional FF+FB Spectrum ===
                     if ff_fb:
