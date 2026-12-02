@@ -69,13 +69,13 @@ def residual_continuo(params, wave, data=None, eps_data=None):
 def recover_line_int_ff_fb_Te(res_dict):
     """
     Recover line-averaged electron temperature from FF-FB continuum spectra,
-    using Balmer continuum intensity ratios. 
+    using Balmer continuum intensity ratios.
     """
     # Reference FF+FB ratio functions
     cont_ratio_360_400 = continuo_read.get_fffb_intensity_ratio_fn_T(360.0, 400.0, 1.0, save_output=True, restore=False)
     cont_ratio_300_360 = continuo_read.get_fffb_intensity_ratio_fn_T(300.0, 360.0, 1.0, save_output=True, restore=False)
     cont_ratio_400_500 = continuo_read.get_fffb_intensity_ratio_fn_T(400.0, 500.0, 1.0, save_output=True, restore=False)
-    
+
     # Iterate over diagnostics, e.g. diag_key == "KT3A"
     for diag_key, diag_data in res_dict.items():
         if diag_key != "description":
@@ -85,13 +85,13 @@ def recover_line_int_ff_fb_Te(res_dict):
                         "fit_te_400_500": [],
                         "delL_360_400": [],
                         "units": "eV"}
-        
+
             # Repeat for each LOS in diagnostic
-            for i, _ in enumerate(diag_data["chord"]):
+            for i, _ in enumerate(diag_data["H"]["chord"]):
                 logger.info(f"Fitting ff+fb continuum spectra, LOS id = {diag_key}, chord index = {i}")
 
-                wave_fffb = np.asarray(diag_data.get("ff_fb_continuum", {}).get("wave", []))
-                synth_data_fffb = np.asarray(diag_data.get("ff_fb_continuum", {}).get("intensity", [])[i])
+                wave_fffb = np.asarray(diag_data["H"].get("ff_fb_continuum", {}).get("wave", []))
+                synth_data_fffb = np.asarray(diag_data["H"].get("ff_fb_continuum", {}).get("intensity", [])[i])
                 if len(wave_fffb) == 0 or len(synth_data_fffb) == 0:
                     logger.warning(f"No spectrum found for {diag_key} chord {i}, skipping.")
                     continue
@@ -121,7 +121,7 @@ def recover_line_int_ff_fb_Te(res_dict):
                     te_fffb["fit_te_400_500"].append(fit_te_400_500)
 
                     # Attempt delL fitting if ne is available
-                    stark_fit = diag_data.get("stark", {}).get("fit", {})
+                    stark_fit = diag_data["H"].get("stark", {}).get("fit", {})
                     if "ne" in stark_fit:
                         fit_ne = stark_fit["ne"][i]
 
@@ -145,30 +145,32 @@ def recover_line_int_ff_fb_Te(res_dict):
                     logger.warning(f"Error processing {diag_key} chord {i}: {e}")
                     continue
             # Add fit results
-            diag_data["ff_fb_continuum"]["fit"] = te_fffb
+            diag_data["H"]["ff_fb_continuum"]["fit"] = te_fffb
 
 
 def recover_line_int_Stark_ne(res_dict, data_source="AMJUEL"):
     """
     Recover line-averaged electron density from H6-2 Stark broadened spectra.
-    
+
     """
     mmm_coeff = {'6t2': {'C': 3.954E-16, 'a': 0.7149, 'b': 0.028}}
-    
+
 
     for diag_key, diag_data in res_dict.items():
+
+
         if diag_key != "description":
-            num_chords = len(diag_data["chord"])
-            wave_stark = np.asarray(diag_data["stark"]["wave"])
-            synth_data_stark = diag_data["stark"]["intensity"]
-            wl = diag_data["stark"]["wavelength"]
-            cwl = diag_data["stark"]["cwl"]
+            num_chords = len(diag_data["H"]["chord"])
+            wave_stark = np.asarray(diag_data["H"]["stark"]["wave"])
+            synth_data_stark = diag_data["H"]["stark"]["intensity"]
+            wl = diag_data["H"]["stark"]["wavelength"]
+            cwl = diag_data["H"]["stark"]["cwl"]
             # Fit parameters
             params = Parameters()
             params.add("cwl", value=cwl)
 
             # Determine area based on emission source
-            H_emiss = diag_data[wl]
+            H_emiss = diag_data["H"][wl]
             if data_source == "AMJUEL":
                 area_val = np.asarray(H_emiss.get("excit", np.zeros(num_chords)))+ np.asarray(H_emiss.get("recom", np.zeros(num_chords)))+ np.asarray(H_emiss.get("h2", np.zeros(num_chords)))+ np.asarray(H_emiss.get("h2+", np.zeros(num_chords))) + np.asarray(H_emiss.get("h3+", np.zeros(num_chords))) + np.asarray(H_emiss.get("h-", np.zeros(num_chords)))
             else:
@@ -180,12 +182,12 @@ def recover_line_int_Stark_ne(res_dict, data_source="AMJUEL"):
                 "units": "m^-3"
             }
             # calculate for each chord
-            for i, _ in enumerate(diag_data["chord"]):
+            for i, _ in enumerate(diag_data["H"]["chord"]):
 
                 logger.info(f"Fitting Stark broadened H6-2 spectra, LOS id = {diag_key}, chord index = {i}")
-        
+
                 try:
-                    
+
                     params.add("area", value=float(area_val[i]))
                     params.add("stark_fwhm", value=0.15, min=0.0001, max=10.0)
 
@@ -213,8 +215,8 @@ def recover_line_int_Stark_ne(res_dict, data_source="AMJUEL"):
 
                 except Exception as e:
                     logger.warning(f"Stark fit failed for {diag_key} chord {i}, error: {e}")
-                    continue     
-            diag_data["stark"]["fit"] = res  
+                    continue
+            diag_data["H"]["stark"]["fit"] = res
 
 def recover_line_int_particle_bal(sim, res_dict, sion_H_transition=[[2, 1], [3, 2]],
                                     srec_H_transition=[[7, 2]], ne_scal=1.0,
