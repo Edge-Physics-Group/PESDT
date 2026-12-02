@@ -365,6 +365,7 @@ class ProcessEdgeSim:
                     if calc_stark_ne:
                         logger.info("Stark")
                         use_mol_data = data_source in ["YACORA", "AMJUEL"]
+                        print(stark_transition)
                         plasma.define_stark_plasma_model(transition=stark_transition,
                                                 include_excitation=True, include_recombination=True,
                                                 include_H2=use_mol_data, include_H2_pos=use_mol_data,
