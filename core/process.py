@@ -361,22 +361,23 @@ class ProcessEdgeSim:
                             recom = plasma.integrate_instrument(diag)
                             self.outdict[diag][species][wavelength]["recom"] = [x[0] for x in recom]
 
-                        # === Optional Stark Spectrum ===
-                        if calc_stark_ne and transition == stark_transition:
-                            logger.info("Stark")
-                            plasma.define_stark_plasma_model(transition=transition,
-                                                    include_excitation=True, include_recombination=True,
-                                                    include_H2=True, include_H2_pos=True,
-                                                    include_H3_pos=True, include_H_neg=True,
-                                                    include_stark=True, data_source=data_source)
+                    # === Optional Stark Spectrum ===
+                    if calc_stark_ne:
+                        logger.info("Stark")
+                        use_mol_data = data_source in ["YACORA", "AMJUEL"]
+                        plasma.define_stark_plasma_model(transition=stark_transition,
+                                                include_excitation=True, include_recombination=True,
+                                                include_H2=use_mol_data, include_H2_pos=use_mol_data,
+                                                include_H3_pos=use_mol_data, include_H_neg=False,
+                                                include_stark=True, data_source=data_source)
 
-                            spec, wl = plasma.integrate_instrument_spectral(diag, destination="stark")
-                            self.outdict[diag][species]["stark"] = {
-                                "intensity": spec,
-                                "wave": wl[0], # same wavelengths for all chords
-                                "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
-                                "wavelength": wavelength,
-                                "cwl": 0.1*float(wavelength)
+                        spec, wl = plasma.integrate_instrument_spectral(diag, destination="stark")
+                        self.outdict[diag][species]["stark"] = {
+                            "intensity": spec,
+                            "wave": wl[0], # same wavelengths for all chords
+                            "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
+                            "wavelength": f"{wl[0]:.1f}",
+                            "cwl": 0.1*wl[0]
                                 }
                     # === Optional FF+FB Spectrum ===
                     if ff_fb:
