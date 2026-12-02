@@ -136,9 +136,10 @@ cdef class StarkBroadenedLine(LineShapeModel):
                  dict stark_model_coefficients=None, integrator=GaussianQuadrature()):
 
         stark_model_coefficients = stark_model_coefficients or self.STARK_MODEL_COEFFICIENTS_DEFAULT
-
+        print(line.transition)
         try:
             # Fitted Stark Constants
+
             cij, aij, bij = stark_model_coefficients[line.transition]
             if cij <= 0:
                 raise ValueError('Coefficient c_ij must be positive.')
