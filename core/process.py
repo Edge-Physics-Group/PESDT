@@ -367,12 +367,13 @@ class ProcessEdgeSim:
                         plasma.define_stark_plasma_model(transition=stark_transition, data_source=data_source)
 
                         spec, wl = plasma.integrate_instrument_spectral(diag, destination="stark")
+                        print(spec)
                         self.outdict[diag][species]["stark"] = {
                             "intensity": spec,
-                            "wave": stark_wavelength_nm, # same wavelengths for all chords
+                            "wave": wl[0], # same wavelengths for all chords
                             "units": "nm, ph s^-1 m^-2 sr^-1 nm^-1",
-                            "wavelength": stark_wavelength_nm,
-                            "cwl": wl[0][0]
+                            "wavelength": f"{stark_wavelength_nm:.1f}",
+                            "cwl": stark_wavelength_nm
                                 }
                     # === Optional FF+FB Spectrum ===
                     if ff_fb:
