@@ -1,10 +1,13 @@
+4 Dec 2026 PESDT 2.0.5.3
+- Fix Bugs in Stark ne, Continuum te, due to changes in spec_line_dict format
+- Update License formatting to explicitly mention Aalto University
+
 10 Nov 2026 PESDT 2.0.5.2
 - Fix bug in Calc stark ne due to change in spec_line_dict format
 - Fix creating stark and continuum observers
 
 xx Aug 2026 PESDT 2.0.5.2
 - Fix bug in process.py when calling "define_Hydrogenic_plasma_model" for molecules
-
 
 2 Aug 2026 PESDT 2.0.5.1
 - First implementation of Multi-species plasmas, and impurities
